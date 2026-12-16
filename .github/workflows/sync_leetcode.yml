@@ -1,0 +1,53 @@
+name: Sync LeetCode Solutions
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Runs automatically once a week every Sunday at 19:00 UTC (Monday 00:30 IST)
+    - cron: "0 19 * * 0"
+
+concurrency:
+  group: leetcode-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync solved LeetCode submissions
+        env:
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+          LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
+        run: python scripts/sync_leetcode.py
+
+      - name: Commit and push updated solutions
+        run: |
+          git add README.md
+          for dir in Easy Medium Hard; do
+            if [ -d "$dir" ]; then
+              git add "$dir"
+            fi
+          done
+
+          if git diff --cached --quiet; then
+            echo "No new LeetCode solutions to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          COUNT=$(git diff --cached --name-only -- Easy Medium Hard 2>/dev/null | wc -l | tr -d ' ')
+          git commit -m "Sync LeetCode solutions (${COUNT} file(s) updated)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

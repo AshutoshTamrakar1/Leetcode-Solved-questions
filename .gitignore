@@ -1,0 +1,6 @@
+# Temporary export / local config files
+leetcode_export*.json
+.env
+__pycache__/
+*.pyc
+.DS_Store
