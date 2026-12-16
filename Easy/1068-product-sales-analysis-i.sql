@@ -1,0 +1,10 @@
+-- Problem: 1068. Product Sales Analysis I
+-- Link: https://leetcode.com/problems/product-sales-analysis-i/
+-- Difficulty: Easy
+-- Language: MySQL
+-- Submission: https://leetcode.com/problems/product-sales-analysis-i/submissions/1489982095/
+
+# Write your MySQL query statement below
+select product_name, year, price
+from sales s left join product p
+on  s.product_id = p.product_id;
